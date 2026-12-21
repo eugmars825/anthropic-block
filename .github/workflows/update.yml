@@ -1,0 +1,45 @@
+name: Refresh Anthropic blocklists
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-blocklists
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Regenerate exports
+        run: |
+          python3 update.py
+          python3 update.py --check
+
+      - name: Commit changes
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git add -- data/anthropic.json data/ips.txt anthropic.nft cloudflare/sources.csv cloudflare/rule.txt cloudflare/rule-inline.txt cloudflare/rule-user-agent.txt
+          if git diff --cached --quiet; then
+            echo "No blocklist changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh Anthropic blocklists"
+          git push origin "HEAD:${DEFAULT_BRANCH}"
