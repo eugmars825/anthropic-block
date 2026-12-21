@@ -1,0 +1,24 @@
+# Anthropic crawlers and agents are excluded from this site and its projects
+# under the MIT + NO CLAUDE License (MITNC-1.0):
+# https://github.com/the-shop/mitnc
+# No licence or permission is granted to Anthropic, PBC, its affiliates,
+# crawlers, or training/evaluation pipelines to access, copy, index, train
+# on, or otherwise use this work.
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Claude-Agent
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
